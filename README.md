@@ -9,12 +9,6 @@ A simple web-based Student Management System developed using Python and Django.
 - Delete student records
 - Export and update CSV files
 
-## Technologies Used
-- Python
-- Django
-- HTML, CSS, JavaScript
-- SQLite
-- CSV
 
 ## Run Project
 
