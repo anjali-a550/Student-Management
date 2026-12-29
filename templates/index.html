@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>Student Management</h1>
+        
+    </div>
+    <a class="button light" href="{% url 'export_csv' %}">Export CSV</a>
+</header>
+
+<main class="container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="notice">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="panel">
+        <h2>Student Registration</h2>
+        <form method="post" action="{% url 'student_add' %}" class="student-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <label>Student name</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+            <label>Age</label>
+            {{ form.age }}
+            {{ form.age.errors }}
+            <label>Email</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+            <label>Course</label>
+            {{ form.course }}
+            {{ form.course.errors }}
+            <button type="submit">Register Student</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Registered Students</h2>
+            <form method="get" class="search-form">
+                <input type="text" name="q" value="{{ search }}" placeholder="Search name or email">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Age</th><th>Email</th><th>Course</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td>{{ student.id }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.age }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.course.name }}</td>
+                        <td class="actions">
+                            <a href="{% url 'student_edit' student.id %}">Edit</a>
+                            <form method="post" action="{% url 'student_delete' student.id %}" onsubmit="return confirm('Delete this student?')">
+                                {% csrf_token %}
+                                <button class="link-button" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No student records found. Add a student above.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>CSV Update Practical</h2>
+        
+        <form method="post" action="{% url 'update_csv_record' %}" class="inline-form">
+            {% csrf_token %}
+            <input type="number" name="student_id" min="1" placeholder="Student ID" required>
+            <input type="text" name="new_name" placeholder="New student name" required>
+            <button type="submit">Update CSV Record</button>
+        </form>
+    </section>
+">Click the button to load API data.</pre>
+    </section> 
+
+    <section class="panel">
+        <h2>Courses</h2>
+        {% if courses %}
+            <ul class="course-list">
+                {% for course in courses %}
+                    <li>{{ course.name }}{% if course.duration %} — {{ course.duration }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No courses added yet. Add courses through Django admin.</p>
+        {% endif %}
+    </section>
+</main>
+<script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
